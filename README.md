@@ -82,12 +82,13 @@ The following is an excerpt from `.viat/store.toml` in my personal state reposit
 
 ```toml
 ["pkgbuild/dpsprep"]
-pkgver = "2.6.4"
-pkgrel = "3.314"
-builddate = 1781369820
+pkgver = "2.8.5"
+pkgrel = "1.314"
+builddate = 1797004430
+git_ref = "04262e155dec4c56d7374a71f2d06d7a48b70b7c"
 ```
 
-If modified during the build, `pkgver`, `pkgrel` and `buliddate` attributes are set after each `pkg update <package>` or `bulk-update`. The `builddate` is reused as `SOURCE_DATE_EPOCH` if running `pkg rebuild <package>` (if a [reproducible](https://reproducible-builds.org) package needs to be recreated for whatever reason; note that `.BUILDINFO` will differ the package's dependencies are updated).
+If modified during the build, `pkgver`, `pkgrel`, `buliddate` and `git_ref` attributes are set after each `pkg update <package>` or `bulk-update`. The `builddate` is reused as `SOURCE_DATE_EPOCH` if running `pkg rebuild <package>` (if a [reproducible](https://reproducible-builds.org) package needs to be recreated for whatever reason; note that `.BUILDINFO` will differ the package's dependencies are updated).
 
 For Python packages, whose installation directory depends on the version of Python, a custom suffix can be automatically added to `pkgrel`, like so (see [this thread](https://bbs.archlinux.org/viewtopic.php?id=311573) for details):
 
@@ -97,6 +98,7 @@ pkgver = "0.9.3"
 pkgrel = "3.314"
 add_pkgrel_suffix = true
 builddate = 1783420854
+git_ref = "a1a5aa2c74ad70b7fd88ba1af90f219294e16a15"
 ```
 
 Finally, consider the following example:
@@ -106,7 +108,8 @@ Finally, consider the following example:
 git_root = "ec2-packages"
 pkgver = "2.1"
 pkgrel = "1"
-builddate = 1781374235
+builddate = 1797004455
+git_ref = "f48b69702c1723d2d2749a43a10ac687bcd23bb1"
 ```
 
 Here, `pkgbuild/mkinitcpio-growrootfs` is a symlink to `../ec2-packages/mkinitcpio-growrootfs`, where `ec2-packages` is [this repository](https://git.uplinklabs.net/steven/ec2-packages). The role of the `git_root` attribute should be obvious.
