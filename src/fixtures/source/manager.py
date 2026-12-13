@@ -1,4 +1,4 @@
-# ruff: file-ignore[no-self-use]
+# ruff: file-ignore[unused-self]
 
 import importlib.resources
 import pathlib

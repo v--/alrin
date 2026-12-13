@@ -16,7 +16,7 @@ from alrin.wrappers import alpm_srcinfo_create
 logger = logging.getLogger(__name__)
 
 
-# ruff: ignore[unused-lambda-argument]
+# ruff: ignore[unused-lambda-parameter]
 @bind_logger_to_subject(logger, lambda shared, pkgname: pkgname)
 def read_srcinfo_with_retry(shared: AlrinSharedState, pkgname: str) -> SourceInfo:
     pkg_path = shared.resolver.get_pkg(pkgname)

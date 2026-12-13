@@ -9,7 +9,7 @@ from alpm.alpm_srcinfo.source_info.v1.package_base import PackageBase
 from alrin.source import AlrinPackageSource
 
 
-# ruff: ignore[missing-type-function-argument, unused-function-argument]
+# ruff: ignore[unannotated-parameter, unused-function-parameter]
 def mock_makepkg(self, pkg: AlrinPackageSource, builddate: int | None = None) -> None:
     srcinfo = pkg.read_srcinfo()
 

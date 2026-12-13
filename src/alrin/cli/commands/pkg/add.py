@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 @click.option('-v', '--verbose', is_flag=True)
 @click.option('--url-template', type=str, default='https://aur.archlinux.org/{pkgbase}.git')
 @click.pass_obj
-# ruff: ignore[unused-lambda-argument]
+# ruff: ignore[unused-lambda-parameter]
 @bind_logger_to_subject(logger, lambda shared, pkgbase, url_template, verbose: pkgbase)
 def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool) -> None:
     setup_logging(shared.verbose_logging or verbose)

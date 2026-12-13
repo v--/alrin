@@ -71,9 +71,9 @@ def makechrootpkg(
     clean_before_building: bool = False,
     working_dir_name: str | None = None,
     cwd: pathlib.Path | None = None,
-    # ruff: ignore[invalid-argument-name]
+    # ruff: ignore[non-lowercase-parameter-name]
     SOURCE_DATE_EPOCH: int | None = None,
-    # ruff: ignore[invalid-argument-name]
+    # ruff: ignore[non-lowercase-parameter-name]
     GNUPGHOME: pathlib.Path | None = None,
 ) -> None:
     args = ['makechrootpkg', '-r', chrootdir.as_posix()]

@@ -47,7 +47,7 @@ def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose:
             try:
                 makepkg_inside_jail(pkg)
             except AlrinPackageMetadataError as err:
-                # ruff: ignore[error-instead-of-exception]
+                # ruff: ignore[logging-error-instead-of-exception]
                 logger.error('Build error.')
 
                 if click.confirm('Abort?', default=True):
