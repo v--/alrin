@@ -28,7 +28,7 @@ def test_update_success(
     with pytest.MonkeyPatch.context() as monkeypatch:
         fixture_manager.mock_jail_manager(monkeypatch)
 
-        click_runner.invoke(
+        result = click_runner.invoke(
             alrin_cli,
             ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
@@ -64,6 +64,7 @@ def test_update_success(
             ['pkg', 'update', 'dummy', '--noconfirm'],
         )
 
+    assert result.exit_code == 0
     assert 'Error' not in result.stderr
 
     # Verify that the metadata is updated

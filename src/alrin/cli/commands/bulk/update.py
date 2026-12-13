@@ -46,7 +46,7 @@ def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose:
 
             logger.info(f'An update from version {pkg.viat_meta.version} to {pkg.version} is available.')
 
-            if not confirm_update(pkg, shared.noconfirm or noconfirm):
+            if not confirm_update(pkg, noconfirm=shared.noconfirm or noconfirm):
                 return
 
             logger.info('Building updated package.')
@@ -57,7 +57,7 @@ def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose:
                 # ruff: ignore[logging-error-instead-of-exception]
                 logger.error('Build error.')
 
-                if click.confirm('Abort?', default=True):
+                if shared.noconfirm or noconfirm or click.confirm('Abort?', default=True):
                     raise click.ClickException('Update aborted') from err
             else:
                 updated.append(pkg)
@@ -79,7 +79,7 @@ def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose:
         logger.info('No package updates.')
         return
 
-    process_built_files(*updated)
+    process_built_files(*updated, noconfirm=shared.noconfirm or noconfirm)
 
     for pkg in updated:
         clean_worktree(pkg)

@@ -20,16 +20,19 @@ def test_remove_success(
     with pytest.MonkeyPatch.context() as monkeypatch:
         fixture_manager.mock_jail_manager(monkeypatch)
 
-        click_runner.invoke(
+        result = click_runner.invoke(
             alrin_cli,
             ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
+
+    assert result.exit_code == 0
 
     result = click_runner.invoke(
         alrin_cli,
         ['pkg', 'remove', 'dummy'],
     )
 
+    assert result.exit_code == 0
     assert 'Error' not in result.stderr
 
     git_repo = pygit2.Repository(temp_vault_path)

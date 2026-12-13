@@ -30,6 +30,7 @@ def test_add_success(
             ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
+    assert result.exit_code == 0
     assert 'Error' not in result.stderr
     assert temp_vault_path.joinpath('pkgbuild', 'dummy', 'PKGBUILD').exists()
 
@@ -71,6 +72,7 @@ def test_add_invalid_path(
     temp_sources_path: pathlib.Path,
     fixture_manager: AlrinFixtureManager,
     click_runner: CliRunner,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     fixture_manager.initialize_alrin_vault(temp_vault_path)
 
@@ -82,7 +84,8 @@ def test_add_invalid_path(
             ['pkg', 'add', 'empty', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
-    assert 'Removing invalid repository' in result.stderr
+    assert result.exit_code == 1
+    assert 'Removing invalid repository' in caplog.text
 
     git_repo = pygit2.Repository(temp_vault_path)
     assert len(git_repo.index) == 0
@@ -106,6 +109,7 @@ def test_add_bad_pkgbuild(
             env={'ALRIN_VAULT': temp_vault_path.as_posix()},
         )
 
+    assert result.exit_code == 1
     assert 'Error reading .SRCINFO' in result.stderr
 
     git_repo = pygit2.Repository(temp_vault_path)
@@ -129,9 +133,10 @@ def test_add_pypi_success(
         result = click_runner.invoke(
             alrin_cli,
             ['pkg', 'add', 'python-dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
-            input=b'yes\n',
+            input='yes\n',
         )
 
+    assert result.exit_code == 0
     assert 'Error' not in result.stderr
 
     vault = ViatVault(temp_vault_path)
@@ -167,7 +172,10 @@ def test_add_subpackages_success(
             ['pkg', 'add', 'dummy-subpackages', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
+    assert result.exit_code == 0
     assert 'Error' not in result.stderr
+
+    assert result.exit_code == 0
 
     vault = ViatVault(temp_vault_path)
 

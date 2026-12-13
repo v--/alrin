@@ -18,8 +18,9 @@ from .group import pkg as pkg_cli
 @pkg_cli.command()
 @click.argument('pkgbase')
 @click.option('-v', '--verbose', is_flag=True)
+@click.option('-y', '--noconfirm', is_flag=True)
 @click.pass_obj
-def rebuild(shared: AlrinSharedState, pkgbase: str, verbose: bool) -> None:
+def rebuild(shared: AlrinSharedState, pkgbase: str, verbose: bool, noconfirm: bool) -> None:
     setup_logging(shared.verbose_logging or verbose)
 
     pkg = AlrinPackageSource(shared, pkgbase)
@@ -32,5 +33,5 @@ def rebuild(shared: AlrinSharedState, pkgbase: str, verbose: bool) -> None:
     if pkg.version > pkg.viat_meta.version:
         raise AlrinPackageMetadataError(f'Package {pkgbase} has dynamically updated its version to {pkg.version} and needs to be properly updated')
 
-    process_built_files(pkg)
+    process_built_files(pkg, noconfirm=shared.noconfirm or noconfirm)
     clean_worktree(pkg)

@@ -42,10 +42,10 @@ def update(shared: AlrinSharedState, pkgbase: str, verbose: bool, noconfirm: boo
 
     logger.info(f'An update from version {pkg.viat_meta.version} to {pkg.version} is available.')
 
-    if not confirm_update(pkg, shared.noconfirm or noconfirm):
+    if not confirm_update(pkg, noconfirm=shared.noconfirm or noconfirm):
         return
 
     makepkg_inside_jail(pkg)
     update_version_from_build_files(pkg)
-    process_built_files(pkg)
+    process_built_files(pkg, noconfirm=shared.noconfirm or noconfirm)
     clean_worktree(pkg)

@@ -19,13 +19,6 @@ from .gnupg import create_signature_file
 logger = logging.getLogger(__name__)
 
 
-def remove_built_file(built: AlrinBuiltPackage) -> None:
-    built.path.unlink()
-
-    with contextlib.suppress(FileNotFoundError):
-        built.get_signature_path().unlink()
-
-
 @bind_logger_to_subject(logger, lambda pkg: pkg.pkgbase)
 def update_version_from_build_files(pkg: AlrinPackageSource) -> None:
     versions = {built.info.pkgver for built in get_newly_built(pkg)}
@@ -40,19 +33,34 @@ def update_version_from_build_files(pkg: AlrinPackageSource) -> None:
     pkg.version = AlrinPackageVersion.from_string(raw_version)
 
 
+def remove_built_file(built: AlrinBuiltPackage) -> None:
+    built.path.unlink()
+
+    with contextlib.suppress(FileNotFoundError):
+        built.get_signature_path().unlink()
+
+
 class BuiltFileProcessor:
     newly_built: MutableSequence[AlrinBuiltPackage]
     existing_built: MutableSequence[PackageArchPair]
     obsolete_built: MutableSequence[PackageArchPair]
     built_files_in_dest: MutableSequence[AlrinBuiltPackage]
     ignored_new_files: MutableSet[AlrinBuiltPackage]
+    noconfirm: bool
 
-    def __init__(self) -> None:
+    def __init__(self, noconfirm: bool) -> None:
         self.newly_built = []
         self.existing_built = []
         self.ignored_new_files = set()
         self.obsolete_built = []
         self.built_files_in_dest = []
+        self.noconfirm = noconfirm
+
+    def remove_built_file_failsafe(self, built: AlrinBuiltPackage) -> None:
+        remove_built_file(built)
+
+        for arch in built.iter_arch():
+            self.remove_from_obsolete(built.info.pkgname, arch)
 
     def disseminate_file(self, resolver: AlrinPathResolver, built: AlrinBuiltPackage) -> None:
         for arch in built.iter_arch():
@@ -97,8 +105,8 @@ class BuiltFileProcessor:
             except StopIteration:
                 logger.warning(f'Package file {existing.path.name} exists in the destination, but not among the newly built files.')
 
-                if click.confirm(f'Remove {existing.path.name}?', True):
-                    remove_built_file(existing)
+                if self.noconfirm or click.confirm(f'Remove {existing.path.name}?', True):
+                    self.remove_built_file_failsafe(existing)
 
                 continue
 
@@ -111,17 +119,18 @@ class BuiltFileProcessor:
                 else:
                     logger.warning(f'Package file {existing.path.name} has been rebuilt with the same version, but is different from the old one.')
 
-                if click.confirm(f'Replace the existing {existing.path.name}?', False):
-                    remove_built_file(existing)
+                if not self.noconfirm and click.confirm(f'Replace the existing {existing.path.name}?', False):
+                    logger.debug(f'Removing existing {existing.path.name}.')
+                    self.remove_built_file_failsafe(existing)
                 else:
                     for arch in existing.iter_arch():
+                        logger.debug(f'Unmarking copy of {existing.info.pkgname} for architecture {arch} as obsolete.')
                         self.remove_from_obsolete(existing.info.pkgname, arch)
-                        logger.debug(f'Unmarking copy of {existing.path.name} for architecture {existing.info.arch} as obsolete.')
 
                     self.ignored_new_files.add(new)
             else:
                 logger.info(f'Removing old {existing.path.name}.')
-                remove_built_file(existing)
+                self.remove_built_file_failsafe(existing)
 
     def _process_newly_built(self, pkg: AlrinPackageSource) -> None:
         builddate: int | None = None
@@ -161,7 +170,7 @@ class BuiltFileProcessor:
     def clean_obsolete_built(self) -> None:
         for existing, arch in self.obsolete_built:
             logger.debug(f'Removing obsolete copy {existing.path.name} for {arch}.')
-            remove_built_file(existing)
+            self.remove_built_file_failsafe(existing)
 
     def process_pkg(self, pkg: AlrinPackageSource) -> None:
         self.newly_built.extend(get_newly_built(pkg))
@@ -170,8 +179,8 @@ class BuiltFileProcessor:
         self._process_newly_built(pkg)
 
 
-def process_built_files(*pkgs: AlrinPackageSource) -> None:
-    processor = BuiltFileProcessor()
+def process_built_files(*pkgs: AlrinPackageSource, noconfirm: bool) -> None:
+    processor = BuiltFileProcessor(noconfirm)
 
     for pkg in pkgs:
         with inject_subject(logger, pkg.pkgbase):

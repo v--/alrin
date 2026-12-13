@@ -70,13 +70,16 @@ def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool
         mut['pkgver'] = '0'
         mut['pkgrel'] = '0'
 
-        if any(str(dep) == 'python' for dep in srcinfo.base.dependencies) and click.confirm('Add a Python version suffix to pkgrel?', True):
+        if (
+            any(str(dep) == 'python' for dep in srcinfo.base.dependencies) and
+            (shared.noconfirm or noconfirm or click.confirm('Add a Python version suffix to pkgrel?', True))
+        ):
             mut['add_pkgrel_suffix'] = True
 
     pkg = AlrinPackageSource(shared, pkgbase)
     logger.info(f'Version {pkg.version} is available.')
 
-    if not confirm_new_package(pkg, shared.noconfirm or noconfirm):
+    if not confirm_new_package(pkg, noconfirm=shared.noconfirm or noconfirm):
         logger.info(f'Removing repository from {rel_path}.')
         shutil.rmtree(rel_path, ignore_errors=True)
         unregister_submodule(shared, pkgbase)
@@ -86,5 +89,5 @@ def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool
     preprocess_pkgbuild(pkg)
     makepkg_inside_jail(pkg)
     update_version_from_build_files(pkg)
-    process_built_files(pkg)
+    process_built_files(pkg, noconfirm=shared.noconfirm or noconfirm)
     clean_worktree(pkg)
