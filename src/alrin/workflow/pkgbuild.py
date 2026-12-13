@@ -12,15 +12,14 @@ logger = logging.getLogger(__name__)
 
 
 def preprocess_pkgbuild(pkg: AlrinPackageSource) -> None:
-    pkgbuild_path = pkg.get_abs_path().joinpath('PKGBUILD')
     pkgrel = pkg.version.pkgrel
 
     if pkg.viat_meta.add_pkgrel_suffix and not pkgrel.endswith(PYTHON_VERSION_SUFFIX):
         with inject_subject(logger, pkg.pkgbase):
             logger.info(f'Adding a pkgrel suffix {PYTHON_VERSION_SUFFIX}.')
 
-        pkgbuild_path.write_text(
-            re.sub(r'pkgrel=.+', 'pkgrel=' + pkgrel + PYTHON_VERSION_SUFFIX, pkgbuild_path.read_text('utf-8')),
+        pkg.get_abs_path().joinpath('PKGBUILD').write_text(
+            re.sub(r'pkgrel=.+', 'pkgrel=' + pkgrel + PYTHON_VERSION_SUFFIX, pkg.read_pkgbuild()),
         )
 
         pkgrel += PYTHON_VERSION_SUFFIX

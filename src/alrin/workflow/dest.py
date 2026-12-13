@@ -155,6 +155,7 @@ class BuiltFileProcessor:
                 mut['epoch'] = pkg.version.epoch
 
             mut['builddate'] = builddate
+            mut['git_ref'] = pkg.get_git_head_ref()
             pkg.viat_meta = AlrinPkgbuildMetadata.from_json(mut)
 
     def clean_obsolete_built(self) -> None:

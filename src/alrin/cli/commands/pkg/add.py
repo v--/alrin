@@ -11,6 +11,7 @@ from alrin.source import AlrinPackageSource, read_srcinfo_with_retry
 from alrin.state import AlrinSharedState
 from alrin.workflow import (
     clean_worktree,
+    confirm_new_package,
     makepkg_inside_jail,
     preprocess_pkgbuild,
     process_built_files,
@@ -27,11 +28,12 @@ logger = logging.getLogger(__name__)
 @pkg_cli.command()
 @click.argument('pkgbase')
 @click.option('-v', '--verbose', is_flag=True)
+@click.option('-y', '--noconfirm', is_flag=True)
 @click.option('--url-template', type=str, default='https://aur.archlinux.org/{pkgbase}.git')
 @click.pass_obj
 # ruff: ignore[unused-lambda-parameter]
-@bind_logger_to_subject(logger, lambda shared, pkgbase, url_template, verbose: pkgbase)
-def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool) -> None:
+@bind_logger_to_subject(logger, lambda shared, pkgbase, url_template, verbose, noconfirm: pkgbase)
+def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool, noconfirm: bool) -> None:
     setup_logging(shared.verbose_logging or verbose)
 
     url = url_template.format(pkgbase=pkgbase)
@@ -71,9 +73,16 @@ def add(shared: AlrinSharedState, pkgbase: str, url_template: str, verbose: bool
         if any(str(dep) == 'python' for dep in srcinfo.base.dependencies) and click.confirm('Add a Python version suffix to pkgrel?', True):
             mut['add_pkgrel_suffix'] = True
 
-    logger.info('Building.')
     pkg = AlrinPackageSource(shared, pkgbase)
+    logger.info(f'Version {pkg.version} is available.')
 
+    if not confirm_new_package(pkg, shared.noconfirm or noconfirm):
+        logger.info(f'Removing repository from {rel_path}.')
+        shutil.rmtree(rel_path, ignore_errors=True)
+        unregister_submodule(shared, pkgbase)
+        return
+
+    logger.info('Building.')
     preprocess_pkgbuild(pkg)
     makepkg_inside_jail(pkg)
     update_version_from_build_files(pkg)

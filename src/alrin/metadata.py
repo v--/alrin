@@ -61,6 +61,7 @@ class AlrinPkgbuildMetadata:
     version: AlrinPackageVersion
     builddate: int | None
     git_root: str | None
+    git_ref: str | None
     add_pkgrel_suffix: bool
 
     @classmethod
@@ -70,6 +71,7 @@ class AlrinPkgbuildMetadata:
             builddate=cast('int | None', json.get('builddate')),
             add_pkgrel_suffix=cast('bool', json.get('add_pkgrel_suffix', False)),
             git_root=cast('str | None', json.get('git_root')),
+            git_ref=cast('str | None', json.get('git_ref')),
         )
 
 

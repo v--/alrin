@@ -3,8 +3,7 @@ import pathlib
 import tomllib
 
 import pygit2
-from viat import ViatVault
-from viat.vault import locate_existing_vault_root
+from viat import ViatVault, locate_existing_vault_root
 
 from alrin.exceptions import AlrinConfigurationError
 from alrin.metadata import AlrinVaultMetadata
@@ -35,7 +34,7 @@ def initialize_alrin_vault(repo_path: pathlib.Path) -> None:
     pygit2.init_repository(repo_path)
 
 
-def initialize_shared_state(*, vault_path: pathlib.Path | None = None, verbose: bool = False) -> AlrinSharedState:
+def initialize_shared_state(*, vault_path: pathlib.Path | None = None, verbose: bool = False, noconfirm: bool = False) -> AlrinSharedState:
     vault = ViatVault(
         locate_existing_vault_root(vault_path or get_vault_path()),
     )
@@ -52,4 +51,4 @@ def initialize_shared_state(*, vault_path: pathlib.Path | None = None, verbose: 
         raise AlrinConfigurationError('Invalid TOML config file') from err
 
     meta = AlrinVaultMetadata.from_json(json)
-    return AlrinSharedState(vault, resolver, meta, verbose_logging=verbose)
+    return AlrinSharedState(vault, resolver, meta, verbose_logging=verbose, noconfirm=noconfirm)

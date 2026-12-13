@@ -30,7 +30,7 @@ def rebuild(shared: AlrinSharedState, pkgbase: str, verbose: bool) -> None:
     update_version_from_build_files(pkg)
 
     if pkg.version > pkg.viat_meta.version:
-        raise AlrinPackageMetadataError(f'Package {pkgbase} has dynamically updated its version and needs to be properly updated')
+        raise AlrinPackageMetadataError(f'Package {pkgbase} has dynamically updated its version to {pkg.version} and needs to be properly updated')
 
     process_built_files(pkg)
     clean_worktree(pkg)

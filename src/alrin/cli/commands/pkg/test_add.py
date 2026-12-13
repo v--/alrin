@@ -27,7 +27,7 @@ def test_add_success(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
     assert 'Error' not in result.stderr
@@ -79,7 +79,7 @@ def test_add_invalid_path(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'empty', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'empty', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
     assert 'Removing invalid repository' in result.stderr
@@ -102,7 +102,7 @@ def test_add_bad_pkgbuild(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'bad-pkgbuild', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'bad-pkgbuild', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
             env={'ALRIN_VAULT': temp_vault_path.as_posix()},
         )
 
@@ -128,7 +128,7 @@ def test_add_pypi_success(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'python-dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'python-dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
             input=b'yes\n',
         )
 
@@ -164,7 +164,7 @@ def test_add_subpackages_success(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'dummy-subpackages', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'dummy-subpackages', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
     assert 'Error' not in result.stderr

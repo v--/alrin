@@ -32,11 +32,15 @@ The following can then register `<package>` from the AUR:
 alrin pkg add <package>
 ```
 
+By default, this will show the PKGBUILD piped to `ALRIN_PAGER` or `PAGER`.
+
 The following updates all packages:
 
 ```shell
 alrin bulk update
 ```
+
+A diff will be shown for each package with an option to confirm or reject it.
 
 If you want to generate reports for updated packages, you can use
 

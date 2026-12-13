@@ -15,6 +15,7 @@ from alrin.workflow import (
     process_built_files,
     update_repo,
 )
+from alrin.workflow.safeguard import confirm_update
 
 from .group import bulk as bulk_cli
 
@@ -24,9 +25,10 @@ logger = logging.getLogger(__name__)
 
 @bulk_cli.command()
 @click.option('-v', '--verbose', is_flag=True)
+@click.option('-y', '--noconfirm', is_flag=True)
 @click.option('--summary-path', type=click.Path(writable=True, dir_okay=False, path_type=pathlib.Path))
 @click.pass_obj
-def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose: bool) -> None:
+def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose: bool, noconfirm: bool) -> None:
     setup_logging(shared.verbose_logging or verbose)
     updated = list[AlrinPackageSource]()
 
@@ -42,7 +44,12 @@ def update(shared: AlrinSharedState, summary_path: pathlib.Path | None, verbose:
                 clean_worktree(pkg)
                 continue
 
-            logger.info('Rebuilding updated package.')
+            logger.info(f'An update from version {pkg.viat_meta.version} to {pkg.version} is available.')
+
+            if not confirm_update(pkg, shared.noconfirm or noconfirm):
+                return
+
+            logger.info('Building updated package.')
 
             try:
                 makepkg_inside_jail(pkg)

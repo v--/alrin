@@ -22,7 +22,7 @@ def test_remove_success(
 
         click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
     result = click_runner.invoke(

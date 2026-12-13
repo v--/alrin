@@ -42,6 +42,15 @@ def read_srcinfo_with_retry(shared: AlrinSharedState, pkgname: str) -> SourceInf
         raise AlrinPackageMetadataError('Failed to read recreated .SRCINFO') from err
 
 
+def read_pkginfo(shared: AlrinSharedState, pkgname: str) -> str:
+    pkgbuild_path = shared.resolver.get_pkg(pkgname) / 'PKGBUILD'
+
+    try:
+        return pkgbuild_path.read_text('utf-8')
+    except OSError as err:
+        raise AlrinPackageMetadataError('Failed to recreate PKGBUILD') from err
+
+
 class AlrinPackageSource:
     shared: AlrinSharedState
     pkgbase: str
@@ -79,6 +88,12 @@ class AlrinPackageSource:
 
     def read_srcinfo(self) -> SourceInfo:
         return read_srcinfo_with_retry(self.shared, self.pkgbase)
+
+    def read_pkgbuild(self) -> str:
+        return read_pkginfo(self.shared, self.pkgbase)
+
+    def get_git_head_ref(self) -> str:
+        return str(self.repo.head.peel().id)
 
     def reread_version(self) -> None:
         self.version = AlrinPackageVersion.from_srcinfo(self.read_srcinfo())

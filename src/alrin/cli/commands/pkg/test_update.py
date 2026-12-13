@@ -30,7 +30,7 @@ def test_update_success(
 
         click_runner.invoke(
             alrin_cli,
-            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}'],
+            ['pkg', 'add', 'dummy', '--url-template', f'{temp_sources_path}/{{pkgbase}}', '--noconfirm'],
         )
 
     # Save the files originally built
@@ -61,7 +61,7 @@ def test_update_success(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'update', 'dummy'],
+            ['pkg', 'update', 'dummy', '--noconfirm'],
         )
 
     assert 'Error' not in result.stderr

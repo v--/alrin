@@ -14,6 +14,7 @@ class AlrinSharedState:
     resolver: AlrinPathResolver
     meta: AlrinVaultMetadata
     verbose_logging: bool
+    noconfirm: bool
 
 
 def get_vault_path() -> pathlib.Path:
