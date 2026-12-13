@@ -37,7 +37,10 @@ def remove_config_section(path: pathlib.Path, section_name: str) -> None:
 
         for entry in entries:
             if not entry.name.startswith(section_name):
-                new_config[entry.name] = entry.value
+                if entry.value is None:
+                    del new_config[entry.name]
+                else:
+                    new_config[entry.name] = entry.value
 
 
 @bind_logger_to_subject(logger, lambda pkg: pkg.pkgbase)
