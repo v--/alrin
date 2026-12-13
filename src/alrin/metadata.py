@@ -62,7 +62,6 @@ class AlrinPkgbuildMetadata:
     builddate: int | None
     git_root: str | None
     add_pkgrel_suffix: bool
-    note: str | None
 
     @classmethod
     def from_json(cls, json: JsonObjectT) -> Self:
@@ -71,7 +70,6 @@ class AlrinPkgbuildMetadata:
             builddate=cast('int | None', json.get('builddate')),
             add_pkgrel_suffix=cast('bool', json.get('add_pkgrel_suffix', False)),
             git_root=cast('str | None', json.get('git_root')),
-            note=cast('str | None', json.get('note')),
         )
 
 
