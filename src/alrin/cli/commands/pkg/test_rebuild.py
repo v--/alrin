@@ -43,6 +43,8 @@ def test_rebuild_full_match(
         temp_vault_path.joinpath('pkgdest', 'any', 'alrin.db.tar'),
     )
 
+    caplog.clear()
+
     # Run a rebuild
     with pytest.MonkeyPatch.context() as monkeypatch:
         fixture_manager.mock_jail_manager(monkeypatch)
@@ -112,6 +114,8 @@ def test_rebuild_incomplete_match(
     dummy_repo.index.add_all()
     git_commit(dummy_repo, 'v2', [dummy_repo.head.target])
 
+    caplog.clear()
+
     # Run a rebuild
     with pytest.MonkeyPatch.context() as monkeypatch:
         fixture_manager.mock_jail_manager(monkeypatch)
@@ -125,7 +129,7 @@ def test_rebuild_incomplete_match(
     assert result.exit_code == 0
 
     assert 'Package file dummy-1-1-any.pkg.tar has been rebuilt with the same version, but is different from the old one.' in caplog.text
-    assert 'Unmarking copy of dummy for architecture x86_64 as obsolete.' in caplog.text
+    assert 'Unmarked copy of dummy-1-1-any.pkg.tar for x86_64 as obsolete.' in caplog.text
 
     new_built = get_existing_built(resolver)
     assert {b.built.path for b in original_built} == {b.built.path for b in new_built}
@@ -183,6 +187,8 @@ def test_rebuild_and_overwrite(
     dummy_repo.index.add_all()
     git_commit(dummy_repo, 'v2', [dummy_repo.head.target])
 
+    caplog.clear()
+
     # Run a rebuild
     with pytest.MonkeyPatch.context() as monkeypatch:
         fixture_manager.mock_jail_manager(monkeypatch)
@@ -197,7 +203,7 @@ def test_rebuild_and_overwrite(
 
     assert 'Package file dummy-1-1-any.pkg.tar has been rebuilt with the same version, but is different from the old one.' in caplog.text
     assert 'Removing existing dummy-1-1-any.pkg.tar.' in caplog.text
-    assert 'Unmarking copy of dummy for architecture x86_64 as obsolete.' not in caplog.text
+    assert 'Unmarked copy of dummy for x86_64 as obsolete.' not in caplog.text
 
     new_built = get_existing_built(resolver)
     assert {b.built.path for b in original_built} == {b.built.path for b in new_built}
