@@ -21,7 +21,7 @@ dependencies = [
   "pygit2 (>=1.20.1)",
   "viat (>=0.10.8)",
   "python-gnupg (>=0.5.6)",
-  "python-alpm (>=0.4)",
+  "python-alpm (>=0.6)",
 ]
 
 [project.scripts]

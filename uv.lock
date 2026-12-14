@@ -35,7 +35,7 @@ requires-dist = [
     { name = "click", specifier = ">=8" },
     { name = "colorlog", specifier = ">=6.8" },
     { name = "pygit2", specifier = ">=1.20.1" },
-    { name = "python-alpm", specifier = ">=0.4" },
+    { name = "python-alpm", specifier = ">=0.6" },
     { name = "python-gnupg", specifier = ">=0.5.6" },
     { name = "viat", specifier = ">=0.10.8" },
 ]
@@ -352,13 +352,13 @@ wheels = [
 
 [[package]]
 name = "python-alpm"
-version = "0.4.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6f/95/f3f0b4575a602e1a4768c38fe2495ad004ebb329a96e9fa381f7a8a65133/python_alpm-0.4.0.tar.gz", hash = "sha256:69f45480a72ba85beacbc24a9fb86d37bc639fa5c6db832e86240c4193c7fea7", size = 325583, upload-time = "2025-12-17T18:08:49.876Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/18/99/032cb76dda1ac65a8c89507ed70b29e492d6a02597ecadf03bab3142ab39/python_alpm-0.6.0.tar.gz", hash = "sha256:980789f7e5c0474dc7bb23ab3a7d8ad903f11cff768e3f8898902651e83ef802", size = 367407, upload-time = "2026-10-14T20:44:04.035Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/25/256c921e7d726664c20748580d5cc501475b8f44e40f61878845fbf14554/python_alpm-0.4.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:dc941bc783424bc13362289614a1d9e8d0b108588991fba3c8ce5d0be3bd5d0c", size = 1317561, upload-time = "2025-12-17T18:08:45.859Z" },
-    { url = "https://files.pythonhosted.org/packages/ff/e6/1e2e31b1db0e878b70685cf319ea45f5d37360786f758cc2018cae375d16/python_alpm-0.4.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:47d36ebd57aa137f2aa1f4bf41e3a14c78da860570a9d83a51c03e46d82a55ab", size = 1299905, upload-time = "2025-12-17T18:08:48.242Z" },
-    { url = "https://files.pythonhosted.org/packages/f4/69/4f54abc3a06aa32812e02e7b1879fb6b6096188f59cfb5be4dba025b08f9/python_alpm-0.4.0-cp310-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:197a27fa80d62b714fd4247a880a58b6e6b6971faa98e5caf674100a3bfc5025", size = 898248, upload-time = "2025-12-17T18:08:51.797Z" },
+    { url = "https://files.pythonhosted.org/packages/86/4d/1374722d50319fec69c3e18041b8604137f46fa37804fb1f2c7a69daa563/python_alpm-0.6.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:f8cf5ce3a625e096704b5294ec03c6c69cccf95bfffed7e5ef914a6ea21aba73", size = 938548, upload-time = "2026-10-14T20:43:59.057Z" },
+    { url = "https://files.pythonhosted.org/packages/95/18/d67747325f937522f9d0c83131bc74465296a635146beb6c5477055eb774/python_alpm-0.6.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7eba04a904a1f1384afe1125424762a83f99f2790bfc2ff5996b90c3513641e1", size = 930531, upload-time = "2026-10-14T20:44:00.984Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/b1/c86785d6160da8f4b7daa1cb4fd1591512c995c09279573b721a9e4971d5/python_alpm-0.6.0-cp310-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:ce41408d1e625e213286872725e285a5d172065867922acba96482a0cb3f33e1", size = 926689, upload-time = "2026-10-14T20:44:02.702Z" },
 ]
 
 [[package]]
