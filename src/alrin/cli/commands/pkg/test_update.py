@@ -19,6 +19,7 @@ def test_update_success(
     temp_sources_path: pathlib.Path,
     fixture_manager: AlrinFixtureManager,
     click_runner: CliRunner,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     # Initialize the vault and sources
     fixture_manager.initialize_alrin_vault(temp_vault_path)
@@ -61,11 +62,11 @@ def test_update_success(
 
         result = click_runner.invoke(
             alrin_cli,
-            ['pkg', 'update', 'dummy', '--noconfirm'],
+            ['pkg', 'update', 'dummy', '--noconfirm', '--verbose'],
         )
 
     assert result.exit_code == 0
-    assert 'Error' not in result.stderr
+    assert 'Removing obsolete copy dummy-1-1-any.pkg.tar for x86_64.' in caplog.text
 
     # Verify that the metadata is updated
     with vault.storage as conn, conn.get_reader('pkgbuild/dummy') as reader:
@@ -74,6 +75,8 @@ def test_update_success(
 
     # Verify that the old files are deleted
     updated_built = get_existing_built(resolver)
+    print({b.built.path for b in original_built})
+    print({b.built.path for b in updated_built})
     assert set.isdisjoint({b.built.path for b in original_built}, {b.built.path for b in updated_built})
 
     # Verify that the database contains only the new files

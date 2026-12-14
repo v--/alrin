@@ -74,4 +74,5 @@ def alpmdb_bulk_remove_packages(
             if a == arch and not any(valid.info.pkgname == built.info.pkgname and arch in valid.iter_arch() for valid in valid_built)
         })
 
-        alpmdb_remove_packages(shared, arch, to_remove)
+        if len(to_remove) > 0:
+            alpmdb_remove_packages(shared, arch, to_remove)

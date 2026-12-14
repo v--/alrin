@@ -56,15 +56,9 @@ class BuiltFileProcessor:
         self.built_files_in_dest = []
         self.noconfirm = noconfirm
 
-    def remove_built_file_failsafe(self, built: AlrinBuiltPackage) -> None:
-        remove_built_file(built)
-
-        for arch in built.iter_arch():
-            self.remove_from_obsolete(built.info.pkgname, arch)
-
     def disseminate_file(self, resolver: AlrinPathResolver, built: AlrinBuiltPackage) -> None:
         for arch in built.iter_arch():
-            logger.info(f'Copying {built.path.name} for architecture {arch}.')
+            logger.info(f'Copying {built.path.name} for {arch}.')
 
             arch_path = resolver.get_dest() / arch
             arch_path.mkdir(parents=True, exist_ok=True)
@@ -87,7 +81,8 @@ class BuiltFileProcessor:
         except StopIteration:
             pass
         else:
-            del self.obsolete_built[obs_index]
+            obsolete = self.obsolete_built.pop(obs_index)
+            logger.debug(f'Unmarked copy of {obsolete.built.path.name} for {arch} as obsolete.')
 
     def _process_existing_built(self, pkg: AlrinPackageSource) -> None:
         for existing_pair in self.existing_built:
@@ -96,8 +91,8 @@ class BuiltFileProcessor:
             if existing.info.pkgbase != pkg.pkgbase:
                 continue
             elif existing.info.arch != dest_arch:
-                logger.debug(f'Marking copy of {existing.path.name} for architecture {existing.info.arch} as obsolete.')
                 self.obsolete_built.append(existing_pair)
+                logger.debug(f'Marked copy of {existing.path.name} for {existing.info.arch} as obsolete.')
                 continue
 
             try:
@@ -106,7 +101,7 @@ class BuiltFileProcessor:
                 logger.warning(f'Package file {existing.path.name} exists in the destination, but not among the newly built files.')
 
                 if self.noconfirm or click.confirm(f'Remove {existing.path.name}?', True):
-                    self.remove_built_file_failsafe(existing)
+                    remove_built_file(existing)
 
                 continue
 
@@ -121,16 +116,15 @@ class BuiltFileProcessor:
 
                 if not self.noconfirm and click.confirm(f'Replace the existing {existing.path.name}?', False):
                     logger.debug(f'Removing existing {existing.path.name}.')
-                    self.remove_built_file_failsafe(existing)
+                    remove_built_file(existing)
                 else:
-                    for arch in existing.iter_arch():
-                        logger.debug(f'Unmarking copy of {existing.info.pkgname} for architecture {arch} as obsolete.')
-                        self.remove_from_obsolete(existing.info.pkgname, arch)
-
                     self.ignored_new_files.add(new)
+
+                for arch in existing.iter_arch():
+                    self.remove_from_obsolete(existing.info.pkgname, arch)
             else:
                 logger.info(f'Removing old {existing.path.name}.')
-                self.remove_built_file_failsafe(existing)
+                remove_built_file(existing)
 
     def _process_newly_built(self, pkg: AlrinPackageSource) -> None:
         builddate: int | None = None
@@ -170,7 +164,7 @@ class BuiltFileProcessor:
     def clean_obsolete_built(self) -> None:
         for existing, arch in self.obsolete_built:
             logger.debug(f'Removing obsolete copy {existing.path.name} for {arch}.')
-            self.remove_built_file_failsafe(existing)
+            remove_built_file(existing)
 
     def process_pkg(self, pkg: AlrinPackageSource) -> None:
         self.newly_built.extend(get_newly_built(pkg))
